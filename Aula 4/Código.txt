@@ -1,0 +1,24 @@
+ float temp;
+ float maptemp;
+ int valv = 10;
+  void setup() {
+Serial.begin(9600);
+pinMode(valv,OUTPUT);
+}
+
+void loop() {
+ temp=analogRead(A0);
+ maptemp = map(temp,0,1023,0,100);
+ if (maptemp>80)
+ {
+  digitalWrite(10,0);
+ }
+ else
+ {
+  digitalWrite(10,1);
+ }
+ Serial.println(temp);
+  Serial.println(maptemp);
+  delay(200);
+}
+
