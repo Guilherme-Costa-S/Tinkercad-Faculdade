@@ -1,0 +1,117 @@
+// C++ code
+//
+int lv1 = 13;
+
+int lvv1 = 12;
+
+int lv2 = 11;
+
+int lvv2 = 10;
+
+int lv3 = 9;
+
+int lvv3 = 8;
+
+int s1;
+
+int s2;
+
+int s3;
+
+
+
+void setup() {
+
+ pinMode(lv1,OUTPUT);
+
+ pinMode(lvv1,OUTPUT);
+
+ pinMode(lv2,OUTPUT);
+
+ pinMode(lvv2,OUTPUT);
+
+ pinMode(lv3,OUTPUT);
+
+ pinMode(lvv3,OUTPUT);
+
+ Serial.begin(9600); 
+
+
+
+}
+
+
+
+void loop() {
+
+ s1 = analogRead(A1);
+
+ s2 = analogRead(A2);
+
+ s3 = analogRead(A3);
+
+ if ( s1 > 628)
+
+ {
+
+  digitalWrite(lv1,1);
+
+  digitalWrite(lvv1,0);
+
+ }
+
+ else
+
+ {
+
+  digitalWrite(lv1,0);
+
+  digitalWrite(lvv1,1);
+
+ }
+
+  if ( s2 > 628)
+
+ {
+
+  digitalWrite(lv2,1);
+
+  digitalWrite(lvv2,0);
+
+ }
+
+ else
+
+ {
+
+  digitalWrite(lv2,0);
+
+  digitalWrite(lvv2,1);
+
+ }
+
+  if ( s3 > 628)
+
+ {
+
+  digitalWrite(lv3,1);
+
+  digitalWrite(lvv3,0);
+
+ }
+
+ else
+
+ {
+
+  digitalWrite(lv3,0);
+
+  digitalWrite(lvv3,1);
+
+ }
+
+
+
+}
+
+c
