@@ -1,0 +1,178 @@
+#include <LiquidCrystal.h>
+
+// Configuração do LCD (usando pinos digitais)
+LiquidCrystal lcd(12, 11, 5, 4, 3, 2); // RS, E, D4, D5, D6, D7
+
+// Pinos dos componentes
+const int trigPin = 7;
+const int echoPin = 8;
+const int sosButton = 9;
+const int emergencyButton1 = 10;
+const int emergencyButton2 = 13;
+const int lightLed = 6;
+const int emergencyLed = A0;
+const int buzzer = A1;
+const int tempSensor = A2;
+
+// Variáveis globais
+float temperature = 0;
+bool isDoorOpen = false;
+bool isLightOn = false;
+
+void setup() {
+  // Inicializa o LCD
+  lcd.begin(16, 2);
+  lcd.print("AutomacaoAsilo");
+  delay(2000);
+  lcd.clear();
+
+  // Define os modos dos pinos
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  pinMode(sosButton, INPUT_PULLUP);
+  pinMode(emergencyButton1, INPUT_PULLUP);
+  pinMode(emergencyButton2, INPUT_PULLUP);
+  pinMode(lightLed, OUTPUT);
+  pinMode(emergencyLed, OUTPUT);
+  pinMode(buzzer, OUTPUT);
+
+  // Mensagem inicial no LCD
+  lcd.setCursor(0, 0);
+  lcd.print("Iniciando...");
+  delay(2000);
+  lcd.clear();
+}
+
+void loop() {
+  // Leitura da temperatura
+  readTemperature();
+
+  // Controle da porta automática
+  controlAutomaticDoor();
+
+  // Sistema de iluminação com sensor de presença
+  controlLighting();
+
+  // Botão SOS
+  if (digitalRead(sosButton) == LOW) {
+    triggerSOS();
+  }
+
+  // Botões de emergência
+  checkEmergencyButtons();
+
+  // Exibição de mensagens no LCD
+  displayMessages();
+}
+
+void readTemperature() {
+  int sensorValue = analogRead(tempSensor);
+  temperature = (sensorValue * 5.0 / 1024) * 100; // Conversão para Celsius
+}
+
+void controlAutomaticDoor() {
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  long duration = pulseIn(echoPin, HIGH);
+  float distance = duration * 0.034 / 2; // Calcula a distância em cm
+
+  if (distance < 20 && !isDoorOpen) { // Se a distância for menor que 20 cm
+    lcd.clear();
+    lcd.print("Porta Aberta");
+    isDoorOpen = true;
+    delay(2000);
+  } else if (distance >= 20 && isDoorOpen) {
+    lcd.clear();
+    lcd.print("Porta Fechada");
+    isDoorOpen = false;
+    delay(2000);
+  }
+}
+
+void controlLighting() {
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  long duration = pulseIn(echoPin, HIGH);
+  float distance = duration * 0.034 / 2;
+
+  if (distance < 50 && !isLightOn) { // Se a distância for menor que 50 cm
+    digitalWrite(lightLed, HIGH);
+    isLightOn = true;
+  } else if (distance >= 50 && isLightOn) {
+    digitalWrite(lightLed, LOW);
+    isLightOn = false;
+  }
+}
+
+void triggerSOS() {
+  lcd.clear();
+  lcd.print("SOS CHAMADO!");
+  digitalWrite(buzzer, HIGH);
+  delay(1000);
+  digitalWrite(buzzer, LOW);
+  delay(1000);
+  lcd.clear();
+}
+
+void checkEmergencyButtons() {
+  if (digitalRead(emergencyButton1) == LOW) {
+    lcd.clear();
+    lcd.print("Emergencia Q1!");
+    digitalWrite(emergencyLed, HIGH);
+    digitalWrite(buzzer, HIGH);
+    delay(2000);
+    digitalWrite(emergencyLed, LOW);
+    digitalWrite(buzzer, LOW);
+    lcd.clear();
+  }
+
+  if (digitalRead(emergencyButton2) == LOW) {
+    lcd.clear();
+    lcd.print("Emergencia Q2!");
+    digitalWrite(emergencyLed, HIGH);
+    digitalWrite(buzzer, HIGH);
+    delay(2000);
+    digitalWrite(emergencyLed, LOW);
+    digitalWrite(buzzer, LOW);
+    lcd.clear();
+  }
+}
+
+void displayMessages() {
+  static unsigned long lastMessageTime = 0;
+  static int messageIndex = 0;
+
+  const char* messages[] = {
+    "Cafe da Manha",
+    "Almoco",
+    "Recreacao"
+  };
+
+  // Verifica se é hora de alternar a mensagem (a cada 5 segundos)
+  if (millis() - lastMessageTime > 2500) {
+    lcd.clear();
+
+    // Exibe a mensagem ou a temperatura com base no índice
+    if (messageIndex % 2 == 0) { // Índices pares: mensagens de refeição
+      lcd.print(messages[messageIndex / 2]); // Mapeia índices pares para mensagens
+    } else { // Índices ímpares: temperatura
+      lcd.print("Temp: ");
+      lcd.print(temperature);
+      lcd.print(" C");
+    }
+
+    // Incrementa o índice de mensagens (loop entre 0 e 5)
+    messageIndex = (messageIndex + 1) % 6; // 3 mensagens + 3 temperaturas
+
+    // Atualiza o tempo da última mensagem
+    lastMessageTime = millis();
+  }
+}
