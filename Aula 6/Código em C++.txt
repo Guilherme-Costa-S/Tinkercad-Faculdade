@@ -1,0 +1,63 @@
+// C++ code
+//
+void setup()// inicialização, executa primeiro que o loop e uma vez
+{
+  pinMode(2, OUTPUT); // LED CARROS
+  pinMode(3, OUTPUT); // LED CARROS
+  pinMode(4, OUTPUT); // LED CARROS
+  pinMode(5, OUTPUT); // LED PEDESTRE
+  pinMode(6, OUTPUT); // LED PEDESTR
+  pinMode(7, INPUT); // 
+  pinMode(9, OUTPUT); // PIEZO
+  pinMode(8, INPUT);
+  pinMode(10, OUTPUT);
+  
+  
+  digitalWrite(4, LOW); // SEMÁFORO CARROS ON - apagar o vermelho
+  digitalWrite(5, LOW); // SEMÁFORO  ON ABERTO- apagar o AMARELO
+  digitalWrite(2, HIGH); //acender o verde
+  
+  digitalWrite(5, HIGH); // FECHADO PARA PEDESTRES VEMELHO ACESO
+  digitalWrite(6, LOW);   //verde apagado
+
+  Serial.begin(115200); 
+  Serial.println("hello world");
+}
+void loop()
+{
+  bool button = digitalRead(7);
+  bool presenca = digitalRead(8); 
+  
+  int luminosidade = analogRead(A0); 
+  Serial.println(luminosidade);
+  if (luminosidade < 511){
+  	digitalWrite(10,HIGH);
+  }
+  else
+  {
+  	digitalWrite(10,LOW);
+  }
+  
+  if ((button) || (presenca))
+  	  digitalWrite(3, HIGH); // ACENDER AMARELO
+      digitalWrite(2, LOW); //APAGAR VERDE
+      delay(3000);  
+  
+      digitalWrite(4, HIGH); // SEMÁFORO FECHADO
+      digitalWrite(3, LOW);
+      digitalWrite(2, LOW);
+
+      digitalWrite(5, LOW); // ABERTO PARA PEDESTRES
+      digitalWrite(6, HIGH);
+	  digitalWrite(9, HIGH);	    
+      delay(4000); 
+
+      digitalWrite(4, LOW); // SEMÁFORO  ABERTO CARROS - apagar o vermelho
+      digitalWrite(2, HIGH); //acender o verde
+
+      digitalWrite(5, HIGH); // FECHADO PARA PEDESTRES
+      digitalWrite(6, LOW);
+      digitalWrite(9, LOW);	// deSATIVANDO O PIEZO (beep)
+
+      delay(6000); // Wait for 6000 millisecond(6s) 
+  } 
